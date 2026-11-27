@@ -7,8 +7,15 @@ import { Footer } from './components/Footer';
 import { DemoInquiryModal } from './components/DemoInquiryModal';
 import { UnlockedToolsModal } from './components/UnlockedToolsModal';
 
+function isPortfolioPreview() {
+  if (typeof window === 'undefined') return false;
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('access') === 'full') return false;
+  return params.get('preview') === '1' || params.get('source') === 'portfolio';
+}
+
 function App() {
-  const [isUnlocked, setIsUnlocked] = useState(false);
+  const [isUnlocked, setIsUnlocked] = useState(() => !isPortfolioPreview());
   const [inquiryModalOpen, setInquiryModalOpen] = useState(false);
   const [requestedFeature, setRequestedFeature] = useState('');
   const [toolModalOpen, setToolModalOpen] = useState(false);
@@ -16,10 +23,7 @@ function App() {
   const [selectedProduct, setSelectedProduct] = useState(null);
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('access') === 'full') {
-      setIsUnlocked(true);
-    }
+    setIsUnlocked(!isPortfolioPreview());
   }, []);
 
   const handleRequestDemo = (featureName) => {
@@ -35,7 +39,11 @@ function App() {
 
   return (
     <div className="min-h-screen bg-steel-950 text-slate-100 flex flex-col">
-      <Navbar isUnlocked={isUnlocked} onRequestDemo={handleRequestDemo} />
+      <Navbar
+        isUnlocked={isUnlocked}
+        onOpenTool={handleOpenTool}
+        onRequestDemo={handleRequestDemo}
+      />
 
       <main className="flex-grow">
         <Hero

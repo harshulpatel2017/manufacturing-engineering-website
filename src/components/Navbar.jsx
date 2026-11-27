@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Settings, Lock, Unlock, Menu, X } from 'lucide-react';
 import { companyProfile } from '../data/engineeringData';
 
-export const Navbar = ({ isUnlocked, onRequestDemo }) => {
+export const Navbar = ({ isUnlocked, onOpenTool, onRequestDemo }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const links = [
@@ -14,27 +14,21 @@ export const Navbar = ({ isUnlocked, onRequestDemo }) => {
 
   return (
     <header className="sticky top-0 z-40 bg-steel-950/90 backdrop-blur-md border-b border-slate-800/80">
-      {/* Top Preview Gate Notice Bar */}
-      <div className="bg-amber-500/10 border-b border-amber-500/20 px-4 py-1.5 text-center text-xs text-amber-200 flex flex-wrap items-center justify-center gap-2">
-        {isUnlocked ? (
-          <span className="inline-flex items-center gap-1.5 text-emerald-300 font-medium">
-            <Unlock className="w-3.5 h-3.5" /> Full Interactive Client Demo Mode Active
+      {/* Top Preview Gate Notice Bar (shown only in Portfolio Preview Mode) */}
+      {!isUnlocked && (
+        <div className="bg-amber-500/10 border-b border-amber-500/20 px-4 py-1.5 text-center text-xs text-amber-200 flex flex-wrap items-center justify-center gap-2">
+          <span className="inline-flex items-center gap-1.5">
+            <Lock className="w-3.5 h-3.5 text-amber-400" />
+            <strong>Preview Mode:</strong> Visitors can explore this showcase freely. CAD &amp; Costing portals require inquiry approval.
           </span>
-        ) : (
-          <>
-            <span className="inline-flex items-center gap-1.5">
-              <Lock className="w-3.5 h-3.5 text-amber-400" />
-              <strong>Preview Mode:</strong> Visitors can explore this showcase freely. CAD &amp; Costing portals require inquiry approval.
-            </span>
-            <button
-              onClick={() => onRequestDemo('Full Interactive Website + Admin Portal')}
-              className="underline font-semibold text-amber-400 hover:text-amber-300 ml-1"
-            >
-              Request Full Demo &rarr;
-            </button>
-          </>
-        )}
-      </div>
+          <button
+            onClick={() => onRequestDemo('Full Interactive Website + Admin Portal')}
+            className="underline font-semibold text-amber-400 hover:text-amber-300 ml-1"
+          >
+            Request Full Demo &rarr;
+          </button>
+        </div>
+      )}
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
         <a href="#top" className="flex items-center gap-3 group">
@@ -66,11 +60,15 @@ export const Navbar = ({ isUnlocked, onRequestDemo }) => {
 
         <div className="hidden md:flex items-center gap-3">
           <button
-            onClick={() => onRequestDemo('Custom Website & Quotation Portal')}
+            onClick={() =>
+              isUnlocked
+                ? onOpenTool?.('calculator')
+                : onRequestDemo('Custom Website & Quotation Portal')
+            }
             className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-steel-950 font-semibold text-sm transition-colors shadow-md shadow-amber-500/20"
           >
             {!isUnlocked && <Lock className="w-3.5 h-3.5" />}
-            Request Full Demo / Quote
+            {isUnlocked ? 'Batch RFQ Costing' : 'Request Full Demo / Quote'}
           </button>
         </div>
 
